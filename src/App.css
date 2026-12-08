@@ -65,6 +65,21 @@
   box-shadow: 0 0 0 3px #e6f0e7;
 }
 
+.local-status.offline {
+  color: #a45b3e;
+}
+
+.local-status.offline i {
+  background: #d78a56;
+  box-shadow: 0 0 0 3px #f8eadb;
+}
+
+.pwa-install-button {
+  min-height: 32px;
+  padding: 6px 9px;
+  font-size: 10px;
+}
+
 .help-link {
   color: var(--ink);
   text-decoration: none;

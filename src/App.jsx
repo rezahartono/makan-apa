@@ -1,6 +1,16 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { AlertCircle, CheckCircle2, ChefHat, CircleHelp, Database, RefreshCw, Sparkles, X } from 'lucide-react'
+import {
+  AlertCircle,
+  CheckCircle2,
+  ChefHat,
+  CircleHelp,
+  Database,
+  Download,
+  RefreshCw,
+  Sparkles,
+  X,
+} from 'lucide-react'
 import FoodManager from './components/FoodManager'
 import FoodWheel from './components/FoodWheel'
 import HistoryCalendar from './components/HistoryCalendar'
@@ -32,6 +42,8 @@ export default function App() {
   const [result, setResult] = useState(null)
   const [spinRequest, setSpinRequest] = useState(0)
   const [toast, setToast] = useState(null)
+  const [installPrompt, setInstallPrompt] = useState(null)
+  const [isOnline, setIsOnline] = useState(() => navigator.onLine)
 
   const sessionsQuery = useQuery({
     queryKey: ['sessions'],
@@ -68,6 +80,10 @@ export default function App() {
   const pickLogs = logsQuery.data ?? []
   const categoryFilter = filterState.sessionId === currentSession?.id ? filterState.category : ''
 
+  const notify = useCallback((message, type = 'success') => {
+    setToast({ message, type })
+  }, [])
+
   useEffect(() => {
     if (!toast) {
       return undefined
@@ -76,6 +92,37 @@ export default function App() {
     return () => window.clearTimeout(timeout)
   }, [toast])
 
+  useEffect(() => {
+    function captureInstallPrompt(event) {
+      event.preventDefault()
+      setInstallPrompt(event)
+    }
+
+    function handleInstalled() {
+      setInstallPrompt(null)
+      notify('Makan Apa berhasil dipasang di perangkat.')
+    }
+
+    function handleOnline() {
+      setIsOnline(true)
+    }
+
+    function handleOffline() {
+      setIsOnline(false)
+    }
+
+    window.addEventListener('beforeinstallprompt', captureInstallPrompt)
+    window.addEventListener('appinstalled', handleInstalled)
+    window.addEventListener('online', handleOnline)
+    window.addEventListener('offline', handleOffline)
+    return () => {
+      window.removeEventListener('beforeinstallprompt', captureInstallPrompt)
+      window.removeEventListener('appinstalled', handleInstalled)
+      window.removeEventListener('online', handleOnline)
+      window.removeEventListener('offline', handleOffline)
+    }
+  }, [notify])
+
   async function refreshAll() {
     setStorageIssue('')
     setResult(null)
@@ -83,10 +130,6 @@ export default function App() {
     await queryClient.invalidateQueries({ queryKey: ['foods'] })
     await queryClient.invalidateQueries({ queryKey: ['pick-logs'] })
   }
-
-  const notify = useCallback((message, type = 'success') => {
-    setToast({ message, type })
-  }, [])
 
   const reportError = useCallback((error) => {
     const message = getErrorMessage(error)
@@ -182,6 +225,23 @@ export default function App() {
     }
   }
 
+  async function promptInstall() {
+    if (!installPrompt) {
+      return
+    }
+    try {
+      await installPrompt.prompt()
+      const choice = await installPrompt.userChoice
+      if (choice.outcome === 'accepted') {
+        notify('Makan Apa berhasil dipasang.')
+      }
+    } catch (error) {
+      notify(getErrorMessage(error), 'error')
+    } finally {
+      setInstallPrompt(null)
+    }
+  }
+
   if (sessionsQuery.isLoading) {
     return (
       <main className="app-loading">
@@ -214,8 +274,15 @@ export default function App() {
           <span>makan<span className="brand-dot">.</span>apa</span>
         </a>
         <div className="topbar-right">
-          <span className="local-status"><i /> Tersimpan di perangkat</span>
+          <span className={`local-status${isOnline ? '' : ' offline'}`}>
+            <i /> {isOnline ? 'Tersimpan di perangkat' : 'Offline · data lokal'}
+          </span>
           <a className="help-link" href="#cara-kerja"><CircleHelp size={17} /> Cara kerja</a>
+          {installPrompt && (
+            <button type="button" className="button button-quiet pwa-install-button" onClick={promptInstall}>
+              <Download size={15} /> Pasang aplikasi
+            </button>
+          )}
         </div>
       </header>
 

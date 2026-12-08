@@ -1,6 +1,6 @@
 # Makan Apa
 
-Aplikasi web responsif untuk membantu memilih menu dengan roda putar. Data sesi, makanan, dan riwayat disimpan di IndexedDB pada browser melalui RxDB; tidak ada akun atau sinkronisasi cloud.
+Aplikasi web responsif dan installable untuk membantu memilih menu dengan roda putar. Data sesi, makanan, dan riwayat disimpan di IndexedDB pada browser melalui RxDB; tidak ada akun atau sinkronisasi cloud.
 
 ## Menjalankan aplikasi
 
@@ -10,6 +10,10 @@ npm run dev
 ```
 
 Setiap sesi baru langsung berisi lima contoh makanan yang bisa diedit atau dihapus.
+
+## PWA dan penggunaan offline
+
+Di browser yang mendukung instalasi, pilih **Pasang aplikasi** saat tombolnya tersedia atau gunakan menu browser **Install app / Add to Home Screen**. Setelah aplikasi pertama kali berhasil dibuka online, file aplikasi akan tersedia dari service worker saat offline; data tetap disimpan lokal di IndexedDB. Update aplikasi dipasang otomatis saat tersedia.
 
 Perintah lain:
 
