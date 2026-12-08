@@ -13,6 +13,7 @@ import {
 } from 'lucide-react'
 import FoodManager from './components/FoodManager'
 import FoodWheel from './components/FoodWheel'
+import HowItWorksModal from './components/HowItWorksModal'
 import HistoryCalendar from './components/HistoryCalendar'
 import ResultModal from './components/ResultModal'
 import SessionControls from './components/SessionControls'
@@ -44,6 +45,7 @@ export default function App() {
   const [toast, setToast] = useState(null)
   const [installPrompt, setInstallPrompt] = useState(null)
   const [isOnline, setIsOnline] = useState(() => navigator.onLine)
+  const [isHowItWorksOpen, setIsHowItWorksOpen] = useState(false)
 
   const sessionsQuery = useQuery({
     queryKey: ['sessions'],
@@ -83,6 +85,7 @@ export default function App() {
   const notify = useCallback((message, type = 'success') => {
     setToast({ message, type })
   }, [])
+  const closeHowItWorks = useCallback(() => setIsHowItWorksOpen(false), [])
 
   useEffect(() => {
     if (!toast) {
@@ -277,7 +280,14 @@ export default function App() {
           <span className={`local-status${isOnline ? '' : ' offline'}`}>
             <i /> {isOnline ? 'Tersimpan di perangkat' : 'Offline · data lokal'}
           </span>
-          <a className="help-link" href="#cara-kerja"><CircleHelp size={17} /> Cara kerja</a>
+          <button
+            type="button"
+            className="help-link help-button"
+            onClick={() => setIsHowItWorksOpen(true)}
+            aria-haspopup="dialog"
+          >
+            <CircleHelp size={17} /> Cara kerja
+          </button>
           {installPrompt && (
             <button type="button" className="button button-quiet pwa-install-button" onClick={promptInstall}>
               <Download size={15} /> Pasang aplikasi
@@ -327,7 +337,7 @@ export default function App() {
               onNotify={notify}
               onError={reportError}
             />
-            <section className="tip-card" id="cara-kerja">
+            <section className="tip-card" id="privasi-lokal">
               <div className="tip-icon"><Database size={16} /></div>
               <div>
                 <strong>Privat & tersimpan lokal</strong>
@@ -400,6 +410,7 @@ export default function App() {
         onSpinAgain={spinAgain}
         onUndo={undoPick}
       />
+      {isHowItWorksOpen && <HowItWorksModal onClose={closeHowItWorks} />}
     </div>
   )
 }
